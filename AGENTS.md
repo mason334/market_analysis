@@ -100,7 +100,8 @@ Pivot 口径为 `pivot_refined_segmentation_v4`。内部 Pivot 只在 seed 左�
 - `universe`
 
 生产 symbol 范围是已启用 constituent 行情更新的最新普通股成分，加上 universe 中全部有效 ETF；
-代码必须是 1～5 位大写英文字母。每次运行实时读取数据库，不缓存行情到磁盘。
+生产候选读取 `market_data.price_update_candidates_current`。普通股使用 1～5 位大写英文字母，
+特殊股票由 `market_data` 的映射表统一解析。每次运行实时读取数据库，不缓存行情到磁盘。
 
 ## CLI
 

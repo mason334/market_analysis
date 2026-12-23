@@ -79,13 +79,37 @@ def test_manual_pivot_analysis_enforces_observation_bounds(monkeypatch, periods)
         )
 
 
-def test_manual_pivot_analysis_rejects_invalid_symbol() -> None:
+def test_manual_pivot_analysis_rejects_invalid_symbol(monkeypatch) -> None:
+    monkeypatch.setattr(
+        preview_manual_pivot_analysis, "resolve_special_stock_symbol", lambda _: None
+    )
     with pytest.raises(ValueError, match="symbol"):
         preview_manual_pivot_analysis.compute_manual_pivot_analysis_for_symbol(
-            "BRK.B",
+            "VOD.L",
             start_date=date(2026, 1, 1),
             end_date=date(2026, 12, 31),
         )
+
+
+@pytest.mark.parametrize("input_code", ["BRK.B", "BRK-B"])
+def test_manual_pivot_queries_canonical_symbol(monkeypatch, input_code) -> None:
+    frame = _piecewise_frame()
+    requested = []
+
+    def fetch(symbol, **_kwargs):
+        requested.append(symbol)
+        return frame
+
+    monkeypatch.setattr(
+        preview_manual_pivot_analysis, "resolve_special_stock_symbol", lambda _: "BRK-B"
+    )
+    monkeypatch.setattr(preview_manual_pivot_analysis, "fetch_ohlcv", fetch)
+    result = preview_manual_pivot_analysis.compute_manual_pivot_analysis_for_symbol(
+        input_code, start_date=frame.index[0].date(), end_date=frame.index[-1].date(),
+    )
+
+    assert requested == ["BRK-B"]
+    assert result["resolved_window"]["symbol"] == "BRK-B"
 
 
 def test_yaml_default_max_segments_uses_production_window_recommendation(

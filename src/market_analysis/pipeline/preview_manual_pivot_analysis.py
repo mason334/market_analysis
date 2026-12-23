@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from market_analysis.config import settings
-from market_analysis.db.queries import fetch_ohlcv
+from market_analysis.db.queries import fetch_ohlcv, resolve_special_stock_symbol
 from market_analysis.segmentation.adaptive_segmentation import (
     compute_adaptive_segmentation,
     recommended_max_segments,
@@ -72,7 +72,9 @@ def compute_manual_pivot_analysis_for_symbol(
     """Run both segmentation stages for one inclusive date range without writes."""
     normalized_symbol = symbol.strip().upper()
     if not _SYMBOL_PATTERN.fullmatch(normalized_symbol):
-        raise ValueError("symbol must contain 1 to 5 uppercase English letters.")
+        normalized_symbol = resolve_special_stock_symbol(normalized_symbol)
+        if normalized_symbol is None:
+            raise ValueError("symbol must use 1 to 5 uppercase letters or be registered.")
     if start_date > end_date:
         raise ValueError("start_date must be on or before end_date.")
 

@@ -188,7 +188,9 @@ K 线渲染的同一份 OHLCV 窗口作为 `P_ref`，用保存的 offset 重建�
 
 - 已启用 constituent 行情更新的最新普通股成分；
 - `universe` 中全部有效 ETF；
-- symbol 必须符合 1～5 位大写英文字母的格式。
+- 普通股使用 1～5 位大写英文字母，特殊股票按 `market_data` 的映射解析为内部代码，例如 `BRK.B` → `BRK-B`。
+
+批量分段直接读取 `market_data` 的 `price_update_candidates_current`，手工 Pivot 使用同库的 `canonical_stock_symbol()` 解析特殊代码。
 
 每次运行都会实时读取数据库，不把行情数据缓存到磁盘。
 

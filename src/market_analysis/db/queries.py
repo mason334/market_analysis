@@ -894,30 +894,7 @@ def fetch_pivot_segment_snapshot(target_date: date) -> list[dict[str, Any]]:
 
 
 _FETCH_SEGMENTATION_ANALYSIS_SYMBOLS = """
-WITH selected_latest AS (
-    SELECT c.universe_ticker, MAX(c.as_of_date) AS as_of_date
-    FROM universe_constituents c
-    JOIN universe u ON u.ticker = c.universe_ticker
-    WHERE u.include_constituents_in_price_update = TRUE
-    GROUP BY c.universe_ticker
-), candidates AS (
-    SELECT c.stock_ticker AS symbol
-    FROM universe_constituents c
-    JOIN selected_latest latest
-      ON latest.universe_ticker = c.universe_ticker
-     AND latest.as_of_date = c.as_of_date
-    WHERE c.stock_ticker IS NOT NULL
-      AND c.asset_cat = 'EC'
-      AND c.stock_ticker ~ '^[A-Z]{1,5}$'
-    UNION
-    SELECT u.ticker AS symbol
-    FROM universe u
-    WHERE u.universe_type = 'etf'
-      AND u.ticker ~ '^[A-Z]{1,5}$'
-)
-SELECT symbol
-FROM candidates
-ORDER BY symbol
+SELECT ticker FROM price_update_candidates_current ORDER BY ticker
 """
 
 def fetch_segmentation_analysis_symbols() -> list[str]:
@@ -929,3 +906,9 @@ def fetch_segmentation_analysis_symbols() -> list[str]:
         log.exception("db.fetch_segmentation_analysis_symbols.error")
         return []
     return [str(row[0]) for row in rows]
+
+
+def resolve_special_stock_symbol(symbol: str) -> str | None:
+    with get_source_conn() as conn:
+        row = conn.execute("SELECT canonical_stock_symbol(%s)", (symbol,)).fetchone()
+    return row[0] if row else None

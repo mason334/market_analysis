@@ -2151,3 +2151,8 @@ CLI 返回的 OHLCV 和 Pivot segments，不增加查询或持久化，也不改
 
 `v1.5.0` 在 Dashboard 统一手动分析与 Pivot 快照详情的四个明细页签，并抽取共享的 Pivot level
 派生、图表图层和表格组件；`v1.4.0` 提案已合并，不单独实施。本项目接口、算法与数据库契约不变。
+## 行情候选与特殊代码
+
+批量分段从 `market_data` 的 `price_update_candidates_current` 视图读取去重后的内部代码。
+手工 Pivot 使用 `canonical_stock_symbol()` 解析登记的特殊代码，例如 `BRK.B` 和 `BRK-B`
+都按 `BRK-B` 查询日线。映射由 Dashboard 的 Market Data Update 页面维护。
